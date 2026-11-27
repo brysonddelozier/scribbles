@@ -163,6 +163,7 @@ class ApplicationState extends ChangeNotifier {
         'user': post.user,
         'timeStamp': post.timeStamp,
         'parentID': post.parentID,
+        'likes': post.likeCount,
         'layers': [
           for (final layer in post.canvas.layers)
             {
