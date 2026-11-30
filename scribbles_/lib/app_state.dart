@@ -250,38 +250,35 @@ class ApplicationState extends ChangeNotifier {
         .collection('posts')
         .doc(postID);
 
-    await firestore.runTransaction((transaction) async {
-      final profile = await transaction.get(profileDoc);
-      final post = await transaction.get(postDoc);
+    final profile = await profileDoc.get();
+    final post = await postDoc.get();
 
-      if (!post.exists) {
-        throw StateError('This post no longer exists.');
-      }
+    if (!post.exists) {
+      throw StateError('This post no longer exists.');
+    }
 
-      final likes = List<String>.from(
-        profile.data()?['likes'] ?? [],
-      );
+    final likes = List<String>.from(
+      profile.data()?['likes'] ?? [],
+    );
 
-      if (!likes.contains(postID)) {
-
-        if (!profile.exists) {
-          transaction.set(profileDoc, {
-            'Username': user.displayName ?? 'John Doe',
-            'pfp': '',
-            'likes': [postID],
-            'ButtonColor': 0xFFEB585A,
-          });
-        } else {
-          transaction.update(profileDoc, {
-            'likes': FieldValue.arrayUnion([postID]),
-          });
-        }
-
-        transaction.update(postDoc, {
-          'likes': FieldValue.increment(1),
+    if (!likes.contains(postID)) {
+      if (!profile.exists) {
+        await profileDoc.set({
+          'Username': user.displayName ?? 'John Doe',
+          'pfp': '',
+          'likes': [postID],
+          'ButtonColor': 0xFFEB585A,
+        });
+      } else {
+        await profileDoc.update({
+          'likes': FieldValue.arrayUnion([postID]),
         });
       }
-    });
+
+      await postDoc.update({
+        'likes': FieldValue.increment(1),
+      });
+    }
   }
   bool? liked(String postID) {
   return Storage.data.profiles[Storage.data.currentUserID]
