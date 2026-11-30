@@ -30,6 +30,12 @@ class PostWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appState = context.watch<ApplicationState>();
+
+    final isLiked = appState.liked(post.id) ?? false;
+
+    final likeCount = Storage.data.posts[post.id]?.likeCount ?? post.likeCount;
+
     return Container(
       decoration: widgetDecoration(),
       child: Column(
@@ -91,23 +97,34 @@ class PostWidget extends StatelessWidget {
               //Text(/*numReplies.toString()*/ "0"),
               SizedBox(width: 200),
               IconButton(
-                icon: Icon(Icons.thumb_up, color: context.read<ApplicationState>().liked(post.id)??false ? Colors.pinkAccent : Colors.white),
-                onPressed: () async {
+                icon: Icon(
+                  Icons.thumb_up,
+                  color: isLiked ? Colors.pinkAccent : Colors.white,
+                ),
+                onPressed: isLiked ? null : () async {
                   try {
-                    await context.read<ApplicationState>().addLike(post.id);
+                    await appState.addLike(post.id);
                   } on FirebaseException catch (error) {
                     if (!context.mounted) return;
+
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(error.message ?? error.code)),
+                      SnackBar(
+                        content: Text(error.message ?? error.code),
+                      ),
                     );
                   } on StateError catch (error) {
                     if (!context.mounted) return;
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text(error.message)));
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(error.message)),
+                    );
                   }
                 },
               ),
-              //Text(/* like count */)
+              Text(
+                likeCount.toString(),
+                style: const TextStyle(fontSize: 16),
+              ),
               SizedBox(width: 10),
             ],
           ),

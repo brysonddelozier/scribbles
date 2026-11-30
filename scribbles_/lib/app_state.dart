@@ -123,7 +123,11 @@ class ApplicationState extends ChangeNotifier {
                 Storage.data.sortedPosts = tempData;
 
                 if (!completedLoad.isCompleted) completedLoad.complete();
+
+                notifyListeners();
+
                 if (callback != null) callback!();
+
               } catch (error, stackTrace) {
                 _reportError('Posts data', error, stackTrace);
               }
@@ -163,6 +167,7 @@ class ApplicationState extends ChangeNotifier {
         'user': post.user,
         'timeStamp': post.timeStamp,
         'parentID': post.parentID,
+        'likes': post.likeCount,
         'layers': [
           for (final layer in post.canvas.layers)
             {
@@ -229,29 +234,64 @@ class ApplicationState extends ChangeNotifier {
   }
 
   Future<void> addLike(String postID) async {
-    final userID = FirebaseAuth.instance.currentUser?.uid;
-    if (userID == null) {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
       throw StateError('You must be signed in to like a post.');
     }
 
-    await FirebaseFirestore.instance
+    final firestore = FirebaseFirestore.instance;
+
+    final profileDoc = firestore
         .collection('profiles')
-        .doc(userID)
-        .update({
+        .doc(user.uid);
+
+    final postDoc = firestore
+        .collection('posts')
+        .doc(postID);
+
+    final profile = await profileDoc.get();
+    final post = await postDoc.get();
+
+    if (!post.exists) {
+      throw StateError('This post no longer exists.');
+    }
+
+    final likes = List<String>.from(
+      profile.data()?['likes'] ?? [],
+    );
+
+    if (!likes.contains(postID)) {
+      if (!profile.exists) {
+        await profileDoc.set({
+          'Username': user.displayName ?? 'John Doe',
+          'pfp': '',
+          'likes': [postID],
+          'ButtonColor': 0xFFEB585A,
+        });
+      } else {
+        await profileDoc.update({
           'likes': FieldValue.arrayUnion([postID]),
         });
-  }
+      }
 
+      await postDoc.update({
+        'likes': FieldValue.increment(1),
+      });
+    }
+  }
   bool? liked(String postID) {
-    return Storage.data.profiles[Storage.data.currentUserID]?.likedPosts.contains(postID);
+  return Storage.data.profiles[Storage.data.currentUserID]
+      ?.likedPosts.contains(postID);
   }
-
   Future<void> changeButtonColor(int? newButtonColor) async {
-    final userID = FirebaseAuth.instance.currentUser?.uid;
+  final userID = FirebaseAuth.instance.currentUser?.uid;
 
-      await FirebaseFirestore.instance
-          .collection('profiles')
-          .doc(userID)
-          .update({'ButtonColor': newButtonColor ?? 0xFFEB585A});
+  await FirebaseFirestore.instance
+      .collection('profiles')
+      .doc(userID)
+      .update({
+        'ButtonColor': newButtonColor ?? 0xFFEB585A,
+      });
   }
 }

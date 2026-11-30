@@ -182,7 +182,7 @@ class _FeedScreenState extends State<FeedScreen> {
   }
 }
 
-enum PostFilter { all, liked, parentID }
+enum PostFilter { all, liked, parentID, created }
 
 class FeedScrollableWidget extends StatefulWidget {
   const FeedScrollableWidget({
@@ -211,6 +211,11 @@ class _FeedScrollableWidgetState extends State<FeedScrollableWidget> {
         posts.where((post) => appState.liked(post.id) ?? false).toList(),
       PostFilter.parentID =>
         posts.where((post) => post.parentID == widget.parentID).toList(),
+      
+      PostFilter.created =>
+      posts.where((post) => 
+        post.user == Storage.data.currentUserID
+      ).toList(),
     };
 
     return CustomScrollView(

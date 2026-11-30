@@ -124,7 +124,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               },
             ),
-            Expanded(child: FeedScrollableWidget(filter: PostFilter.liked)),
+            Expanded(
+              child: DefaultTabController(
+                length: 2,
+                child: Column(
+                  children: [
+                    const TabBar(
+                      tabs: [
+                        Tab(
+                          icon: Icon(Icons.draw),
+                          text: 'My Drawings',
+                        ),
+                        Tab(
+                          icon: Icon(Icons.favorite),
+                          text: 'Liked Drawings',
+                        ),
+                      ],
+                    ),
+                    const Expanded(
+                      child: TabBarView(
+                        children: [
+                          FeedScrollableWidget(
+                            filter: PostFilter.created,
+                          ),
+                          FeedScrollableWidget(
+                            filter: PostFilter.liked,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           ],
         ),
       ),
