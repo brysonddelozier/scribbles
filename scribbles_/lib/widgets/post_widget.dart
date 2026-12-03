@@ -36,6 +36,8 @@ class PostWidget extends StatelessWidget {
 
     final likeCount = Storage.data.posts[post.id]?.likeCount ?? post.likeCount;
 
+    final iterationCount = Storage.data.posts.values.where((p) => p.parentID == post.id).length;
+
     return Container(
       decoration: widgetDecoration(),
       child: Column(
@@ -94,7 +96,10 @@ class PostWidget extends StatelessWidget {
                 },
               ),
               SizedBox(width: 10),
-              //Text(/*numReplies.toString()*/ "0"),
+              Text(
+                iterationCount.toString(),
+                style: const TextStyle(fontSize: 16),
+              ),
               SizedBox(width: 200),
               IconButton(
                 icon: Icon(
