@@ -40,12 +40,55 @@ class PostWidget extends StatelessWidget {
       decoration: widgetDecoration(),
       child: Column(
         children: [
-          SizedBox(height: 20),
-          Container(
-            decoration: imageDecoration(),
-            child: CanvasWidget(canvas: post.canvas),
+          GestureDetector(
+            onTap:() {
+              showDialog(
+                context: context,
+                useSafeArea: true,
+                builder: (context) {
+                  List<Post> postsWithParent = [];
+                  for (Post p in Storage.data.sortedPosts){
+                    if (p.parentID == post.parentID){
+                      postsWithParent.add(p);
+                    }
+                  }
+                  List<PostWidget> postsWithParentWidgets = [];
+                  for (Post p in postsWithParent){
+                    postsWithParentWidgets.add(PostWidget(post: p));
+                  }
+                  // Get the device screen size to make the dialog responsive
+                  final screenSize = MediaQuery.of(context).size;
+                  final dialogSize = min(
+                    screenSize.width * 0.85,
+                    screenSize.height * 0.85,
+                  );
+
+                  return Dialog(
+                    // Prevents the background alert container from expanding infinitely
+                    child: SizedBox(
+                      width: screenSize.width,
+                      height: screenSize.height,
+                      child: ListView(
+                        children: postsWithParentWidgets,
+                      ),
+                    ),
+                  );
+                  
+                }
+              );
+            },
+            child: Column(
+              children:[
+                SizedBox(height: 20),
+                Container(
+                  decoration: imageDecoration(),
+                  child: CanvasWidget(canvas: post.canvas),
+                ),
+                Text(Storage.data.profiles[post.user]?.username??"Unknown", style: TextStyle(fontSize: 18)),
+              ],
+            ),
           ),
-          Text(Storage.data.profiles[post.user]?.username??"Unknown", style: TextStyle(fontSize: 18)),
+          
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
